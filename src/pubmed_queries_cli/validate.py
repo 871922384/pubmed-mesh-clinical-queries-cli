@@ -59,7 +59,7 @@ ALLOWED_FIELDS: frozenset[str] = frozenset(
 )
 
 _TAG_RE = re.compile(r"\[([^\[\]]*)\]")
-_LOWER_OPERATOR_RE = re.compile(r"\b(and|or|not)\b")
+_OPERATOR_CASE_RE = re.compile(r"\b(and|or|not)\b", re.IGNORECASE)
 _DOUBLE_OPERATOR_RE = re.compile(r"\b(?:AND|OR|NOT)\s+(?:AND|OR|NOT)\b")
 _TRAILING_OPERATOR_RE = re.compile(r"\b(?:AND|OR|NOT)\s*$")
 _LEADING_NOT_RE = re.compile(r"^\s*NOT\b")
@@ -177,11 +177,14 @@ def validate_query(query: str) -> ValidationResult:
                 )
             )
 
-    for match in _LOWER_OPERATOR_RE.finditer(masked):
+    for match in _OPERATOR_CASE_RE.finditer(masked):
+        token = match.group(0)
+        if token in {"AND", "OR", "NOT"}:
+            continue
         result.issues.append(
             Issue(
-                "lowercase_operator",
-                f"Boolean operator {match.group(1)!r} must be uppercase",
+                "operator_case",
+                f"Boolean operator {token!r} must be uppercase",
                 match.start() + 1,
             )
         )

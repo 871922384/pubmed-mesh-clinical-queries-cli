@@ -183,7 +183,7 @@ class CliValidateTest(unittest.TestCase):
         code, out, _ = run(["validate", "heart and lung"])
         self.assertEqual(code, EXIT_INVALID)
         self.assertIn("INVALID", out)
-        self.assertIn("lowercase_operator", out)
+        self.assertIn("operator_case", out)
 
     def test_validate_json(self) -> None:
         code, out, _ = run(["validate", "heart AND lung", "--json"])

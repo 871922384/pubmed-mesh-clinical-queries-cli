@@ -48,13 +48,18 @@ class ValidateTest(unittest.TestCase):
     def test_lowercase_and(self) -> None:
         result = validate_query("heart and lung")
         self.assertFalse(result.ok)
-        self.assertIn("lowercase_operator", codes(result))
+        self.assertIn("operator_case", codes(result))
+
+    def test_mixed_case_operator(self) -> None:
+        result = validate_query("heart And lung")
+        self.assertFalse(result.ok)
+        self.assertIn("operator_case", codes(result))
 
     def test_lowercase_or_and_not(self) -> None:
         for operator in ("or", "not"):
             with self.subTest(operator=operator):
                 result = validate_query(f"heart {operator} lung")
-                self.assertIn("lowercase_operator", codes(result))
+                self.assertIn("operator_case", codes(result))
 
     def test_uppercase_operators_are_valid(self) -> None:
         self.assertTrue(validate_query("heart AND lung").ok)
@@ -106,11 +111,11 @@ class ValidateTest(unittest.TestCase):
     def test_as_dict(self) -> None:
         payload = validate_query("heart and lung").as_dict()
         self.assertFalse(payload["valid"])
-        self.assertEqual(payload["errors"][0]["code"], "lowercase_operator")
+        self.assertEqual(payload["errors"][0]["code"], "operator_case")
 
     def test_format_issues(self) -> None:
         text = format_issues(validate_query("heart and lung").issues)
-        self.assertIn("lowercase_operator", text)
+        self.assertIn("operator_case", text)
         self.assertIn("ERROR", text)
 
 
