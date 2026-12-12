@@ -114,8 +114,13 @@ class ComplianceTest(unittest.TestCase):
         self.assertTrue(text.startswith("MIT License"))
 
     def test_pyproject_metadata(self) -> None:
-        self.assertIsNotNone(tomllib)
-        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        raw = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('name = "pubmed-mesh-clinical-queries-cli"', raw)
+        self.assertIn('requires-python = ">=3.10"', raw)
+        self.assertIn('pubmed-query = "pubmed_queries_cli.cli:main"', raw)
+        if tomllib is None:
+            return
+        data = tomllib.loads(raw)
         project = data["project"]
         self.assertEqual(project["name"], "pubmed-mesh-clinical-queries-cli")
         self.assertEqual(project["version"], "1.0.0")
